@@ -1,6 +1,5 @@
-import React, { useState, useReducer, useCallback, useMemo } from 'react';
+import React, { useState, useReducer, useCallback, useMemo } from "react";
 import {
-  Plus,
   Trash2,
   Edit2,
   TrendingUp,
@@ -13,14 +12,14 @@ import {
   BarChart3,
   X,
   Check,
-} from 'lucide-react';
+} from "lucide-react";
 
 // Types
 interface Transaction {
   id: string;
   description: string;
   amount: number;
-  type: 'income' | 'expense';
+  type: "income" | "expense";
   category: string;
   date: string;
   createdAt: string;
@@ -33,19 +32,19 @@ interface BudgetLimit {
 }
 
 interface FilterState {
-  type: 'all' | 'income' | 'expense';
-  category: 'all' | string;
+  type: "all" | "income" | "expense";
+  category: "all" | string;
   startDate: string;
   endDate: string;
 }
 
 type Action =
-  | { type: 'ADD_TRANSACTION'; payload: Transaction }
-  | { type: 'DELETE_TRANSACTION'; payload: string }
-  | { type: 'UPDATE_TRANSACTION'; payload: Transaction }
-  | { type: 'SET_TRANSACTIONS'; payload: Transaction[] }
-  | { type: 'SET_BUDGET_LIMIT'; payload: BudgetLimit }
-  | { type: 'SET_BUDGET_LIMITS'; payload: BudgetLimit[] };
+  | { type: "ADD_TRANSACTION"; payload: Transaction }
+  | { type: "DELETE_TRANSACTION"; payload: string }
+  | { type: "UPDATE_TRANSACTION"; payload: Transaction }
+  | { type: "SET_TRANSACTIONS"; payload: Transaction[] }
+  | { type: "SET_BUDGET_LIMIT"; payload: BudgetLimit }
+  | { type: "SET_BUDGET_LIMITS"; payload: BudgetLimit[] };
 
 interface AppState {
   transactions: Transaction[];
@@ -54,52 +53,55 @@ interface AppState {
 
 // Categories
 const EXPENSE_CATEGORIES = [
-  'Food & Dining',
-  'Transportation',
-  'Shopping',
-  'Entertainment',
-  'Utilities',
-  'Healthcare',
-  'Education',
-  'Other',
+  "Food & Dining",
+  "Transportation",
+  "Shopping",
+  "Entertainment",
+  "Utilities",
+  "Healthcare",
+  "Education",
+  "Other",
 ];
 
-const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Investment', 'Other'];
+const INCOME_CATEGORIES = ["Salary", "Freelance", "Investment", "Other"];
 
 // Reducer
 const appReducer = (state: AppState, action: Action): AppState => {
   switch (action.type) {
-    case 'ADD_TRANSACTION':
+    case "ADD_TRANSACTION":
       return {
         ...state,
         transactions: [action.payload, ...state.transactions],
       };
-    case 'DELETE_TRANSACTION':
+    case "DELETE_TRANSACTION":
       return {
         ...state,
         transactions: state.transactions.filter((t) => t.id !== action.payload),
       };
-    case 'UPDATE_TRANSACTION':
+    case "UPDATE_TRANSACTION":
       return {
         ...state,
         transactions: state.transactions.map((t) =>
-          t.id === action.payload.id ? action.payload : t
+          t.id === action.payload.id ? action.payload : t,
         ),
       };
-    case 'SET_TRANSACTIONS':
+    case "SET_TRANSACTIONS":
       return { ...state, transactions: action.payload };
-    case 'SET_BUDGET_LIMIT':
+    case "SET_BUDGET_LIMIT":
       return {
         ...state,
         budgetLimits: [
           ...state.budgetLimits.filter(
             (b) =>
-              !(b.category === action.payload.category && b.month === action.payload.month)
+              !(
+                b.category === action.payload.category &&
+                b.month === action.payload.month
+              ),
           ),
           action.payload,
         ],
       };
-    case 'SET_BUDGET_LIMITS':
+    case "SET_BUDGET_LIMITS":
       return { ...state, budgetLimits: action.payload };
     default:
       return state;
@@ -114,20 +116,20 @@ const TransactionForm: React.FC<{
   onCancel?: () => void;
 }> = ({ onAdd, editingTransaction, onUpdate, onCancel }) => {
   const [formData, setFormData] = useState({
-    description: editingTransaction?.description || '',
-    amount: editingTransaction?.amount || '',
-    type: (editingTransaction?.type || 'expense') as 'income' | 'expense',
-    category: editingTransaction?.category || '',
-    date: editingTransaction?.date || new Date().toISOString().split('T')[0],
+    description: editingTransaction?.description || "",
+    amount: editingTransaction?.amount || "",
+    type: (editingTransaction?.type || "expense") as "income" | "expense",
+    category: editingTransaction?.category || "",
+    date: editingTransaction?.date || new Date().toISOString().split("T")[0],
   });
 
   const categories =
-    formData.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    formData.type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.description || !formData.amount || !formData.category) {
-      alert('Please fill in all fields');
+      alert("Please fill in all fields");
       return;
     }
 
@@ -148,11 +150,11 @@ const TransactionForm: React.FC<{
     }
 
     setFormData({
-      description: '',
-      amount: '',
-      type: 'expense',
-      category: '',
-      date: new Date().toISOString().split('T')[0],
+      description: "",
+      amount: "",
+      type: "expense",
+      category: "",
+      date: new Date().toISOString().split("T")[0],
     });
   };
 
@@ -162,7 +164,7 @@ const TransactionForm: React.FC<{
       className="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-4"
     >
       <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-        {editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
+        {editingTransaction ? "Edit Transaction" : "Add Transaction"}
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -206,8 +208,8 @@ const TransactionForm: React.FC<{
             onChange={(e) =>
               setFormData({
                 ...formData,
-                type: e.target.value as 'income' | 'expense',
-                category: '',
+                type: e.target.value as "income" | "expense",
+                category: "",
               })
             }
             className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none dark:bg-slate-800 dark:text-white"
@@ -256,7 +258,7 @@ const TransactionForm: React.FC<{
           className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition flex items-center justify-center gap-2"
         >
           <Check size={18} />
-          {editingTransaction ? 'Update' : 'Add Transaction'}
+          {editingTransaction ? "Update" : "Add Transaction"}
         </button>
         {editingTransaction && (
           <button
@@ -276,15 +278,15 @@ const BudgetLimitForm: React.FC<{
   onSetLimit: (limit: BudgetLimit) => void;
 }> = ({ onSetLimit }) => {
   const [formData, setFormData] = useState({
-    category: '',
-    limit: '',
+    category: "",
+    limit: "",
     month: new Date().toISOString().substring(0, 7),
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.category || !formData.limit) {
-      alert('Please fill in all fields');
+      alert("Please fill in all fields");
       return;
     }
 
@@ -295,8 +297,8 @@ const BudgetLimitForm: React.FC<{
     });
 
     setFormData({
-      category: '',
-      limit: '',
+      category: "",
+      limit: "",
       month: new Date().toISOString().substring(0, 7),
     });
   };
@@ -339,7 +341,9 @@ const BudgetLimitForm: React.FC<{
             type="number"
             step="0.01"
             value={formData.limit}
-            onChange={(e) => setFormData({ ...formData, limit: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, limit: e.target.value })
+            }
             className="w-full px-3 py-2 border border-emerald-300 dark:border-emerald-600 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none dark:bg-emerald-800 dark:text-white"
             placeholder="0.00"
           />
@@ -352,7 +356,9 @@ const BudgetLimitForm: React.FC<{
           <input
             type="month"
             value={formData.month}
-            onChange={(e) => setFormData({ ...formData, month: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, month: e.target.value })
+            }
             className="w-full px-3 py-2 border border-emerald-300 dark:border-emerald-600 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none dark:bg-emerald-800 dark:text-white"
           />
         </div>
@@ -375,25 +381,24 @@ const DashboardSummary: React.FC<{
   const currentMonth = new Date().toISOString().substring(0, 7);
 
   const monthlyTransactions = useMemo(
-    () =>
-      transactions.filter((t) => t.date.substring(0, 7) === currentMonth),
-    [transactions, currentMonth]
+    () => transactions.filter((t) => t.date.substring(0, 7) === currentMonth),
+    [transactions, currentMonth],
   );
 
   const totalIncome = useMemo(
     () =>
       monthlyTransactions
-        .filter((t) => t.type === 'income')
+        .filter((t) => t.type === "income")
         .reduce((sum, t) => sum + t.amount, 0),
-    [monthlyTransactions]
+    [monthlyTransactions],
   );
 
   const totalExpense = useMemo(
     () =>
       monthlyTransactions
-        .filter((t) => t.type === 'expense')
+        .filter((t) => t.type === "expense")
         .reduce((sum, t) => sum + t.amount, 0),
-    [monthlyTransactions]
+    [monthlyTransactions],
   );
 
   const balance = totalIncome - totalExpense;
@@ -401,12 +406,12 @@ const DashboardSummary: React.FC<{
   const budgetAlerts = useMemo(() => {
     return EXPENSE_CATEGORIES.map((category) => {
       const budgetLimit = budgetLimits.find(
-        (b) => b.category === category && b.month === currentMonth
+        (b) => b.category === category && b.month === currentMonth,
       );
       if (!budgetLimit) return null;
 
       const spent = monthlyTransactions
-        .filter((t) => t.type === 'expense' && t.category === category)
+        .filter((t) => t.type === "expense" && t.category === category)
         .reduce((sum, t) => sum + t.amount, 0);
 
       const percentage = (spent / budgetLimit.limit) * 100;
@@ -436,7 +441,10 @@ const DashboardSummary: React.FC<{
                 ${totalIncome.toFixed(2)}
               </p>
             </div>
-            <TrendingUp className="text-green-600 dark:text-green-400" size={32} />
+            <TrendingUp
+              className="text-green-600 dark:text-green-400"
+              size={32}
+            />
           </div>
         </div>
 
@@ -450,15 +458,18 @@ const DashboardSummary: React.FC<{
                 ${totalExpense.toFixed(2)}
               </p>
             </div>
-            <TrendingDown className="text-red-600 dark:text-red-400" size={32} />
+            <TrendingDown
+              className="text-red-600 dark:text-red-400"
+              size={32}
+            />
           </div>
         </div>
 
         <div
           className={`bg-gradient-to-br p-6 rounded-xl border ${
             balance >= 0
-              ? 'from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 border-blue-200 dark:border-blue-700'
-              : 'from-orange-50 to-orange-100 dark:from-orange-900 dark:to-orange-800 border-orange-200 dark:border-orange-700'
+              ? "from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 border-blue-200 dark:border-blue-700"
+              : "from-orange-50 to-orange-100 dark:from-orange-900 dark:to-orange-800 border-orange-200 dark:border-orange-700"
           }`}
         >
           <div className="flex items-center justify-between">
@@ -466,8 +477,8 @@ const DashboardSummary: React.FC<{
               <p
                 className={`text-sm font-medium ${
                   balance >= 0
-                    ? 'text-blue-700 dark:text-blue-200'
-                    : 'text-orange-700 dark:text-orange-200'
+                    ? "text-blue-700 dark:text-blue-200"
+                    : "text-orange-700 dark:text-orange-200"
                 }`}
               >
                 Balance
@@ -475,15 +486,19 @@ const DashboardSummary: React.FC<{
               <p
                 className={`text-3xl font-bold mt-2 ${
                   balance >= 0
-                    ? 'text-blue-900 dark:text-blue-50'
-                    : 'text-orange-900 dark:text-orange-50'
+                    ? "text-blue-900 dark:text-blue-50"
+                    : "text-orange-900 dark:text-orange-50"
                 }`}
               >
                 ${balance.toFixed(2)}
               </p>
             </div>
             <DollarSign
-              className={balance >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-orange-600 dark:text-orange-400'}
+              className={
+                balance >= 0
+                  ? "text-blue-600 dark:text-blue-400"
+                  : "text-orange-600 dark:text-orange-400"
+              }
               size={32}
             />
           </div>
@@ -504,9 +519,13 @@ const DashboardSummary: React.FC<{
                   <span className="font-medium text-slate-900 dark:text-white">
                     {alert!.category}
                   </span>
-                  <span className={`text-sm font-semibold ${
-                    alert!.isExceeded ? 'text-red-600 dark:text-red-400' : 'text-slate-600 dark:text-slate-300'
-                  }`}>
+                  <span
+                    className={`text-sm font-semibold ${
+                      alert!.isExceeded
+                        ? "text-red-600 dark:text-red-400"
+                        : "text-slate-600 dark:text-slate-300"
+                    }`}
+                  >
                     ${alert!.spent.toFixed(2)} / ${alert!.limit.toFixed(2)}
                   </span>
                 </div>
@@ -514,10 +533,10 @@ const DashboardSummary: React.FC<{
                   <div
                     className={`h-2 rounded-full transition-all ${
                       alert!.percentage > 100
-                        ? 'bg-red-500'
+                        ? "bg-red-500"
                         : alert!.percentage > 80
-                        ? 'bg-amber-500'
-                        : 'bg-green-500'
+                          ? "bg-amber-500"
+                          : "bg-green-500"
                     }`}
                     style={{ width: `${Math.min(alert!.percentage, 100)}%` }}
                   />
@@ -539,8 +558,8 @@ const TransactionList: React.FC<{
 }> = ({ transactions, onDelete, onEdit, filters }) => {
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
-      if (filters.type !== 'all' && t.type !== filters.type) return false;
-      if (filters.category !== 'all' && t.category !== filters.category)
+      if (filters.type !== "all" && t.type !== filters.type) return false;
+      if (filters.category !== "all" && t.category !== filters.category)
         return false;
       if (filters.startDate && t.date < filters.startDate) return false;
       if (filters.endDate && t.date > filters.endDate) return false;
@@ -584,13 +603,13 @@ const TransactionList: React.FC<{
               <div className="flex items-center gap-4">
                 <div
                   className={`text-right ${
-                    transaction.type === 'income'
-                      ? 'text-green-600 dark:text-green-400'
-                      : 'text-red-600 dark:text-red-400'
+                    transaction.type === "income"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-red-600 dark:text-red-400"
                   }`}
                 >
                   <p className="text-lg font-semibold">
-                    {transaction.type === 'income' ? '+' : '-'}$
+                    {transaction.type === "income" ? "+" : "-"}$
                     {transaction.amount.toFixed(2)}
                   </p>
                 </div>
@@ -645,7 +664,7 @@ const FilterPanel: React.FC<{
             onChange={(e) =>
               onFilterChange({
                 ...filters,
-                type: e.target.value as 'all' | 'income' | 'expense',
+                type: e.target.value as "all" | "income" | "expense",
               })
             }
             className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none dark:bg-slate-700 dark:text-white"
@@ -705,10 +724,10 @@ const FilterPanel: React.FC<{
         <button
           onClick={() =>
             onFilterChange({
-              type: 'all',
-              category: 'all',
-              startDate: '',
-              endDate: '',
+              type: "all",
+              category: "all",
+              startDate: "",
+              endDate: "",
             })
           }
           className="w-full py-2 bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white rounded-lg hover:bg-slate-300 dark:hover:bg-slate-600 transition"
@@ -730,61 +749,61 @@ const ExpenseTracker: React.FC = () => {
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
   const [filters, setFilters] = useState<FilterState>({
-    type: 'all',
-    category: 'all',
-    startDate: '',
-    endDate: '',
+    type: "all",
+    category: "all",
+    startDate: "",
+    endDate: "",
   });
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'transactions'>(
-    'dashboard'
+  const [activeTab, setActiveTab] = useState<"dashboard" | "transactions">(
+    "dashboard",
   );
 
   // Load from localStorage
   React.useEffect(() => {
-    const saved = localStorage.getItem('expenseTrackerData');
+    const saved = localStorage.getItem("expenseTrackerData");
     if (saved) {
       const data = JSON.parse(saved);
-      dispatch({ type: 'SET_TRANSACTIONS', payload: data.transactions });
-      dispatch({ type: 'SET_BUDGET_LIMITS', payload: data.budgetLimits });
+      dispatch({ type: "SET_TRANSACTIONS", payload: data.transactions });
+      dispatch({ type: "SET_BUDGET_LIMITS", payload: data.budgetLimits });
     }
   }, []);
 
   // Save to localStorage
   React.useEffect(() => {
     localStorage.setItem(
-      'expenseTrackerData',
+      "expenseTrackerData",
       JSON.stringify({
         transactions: state.transactions,
         budgetLimits: state.budgetLimits,
-      })
+      }),
     );
   }, [state]);
 
   const handleAddTransaction = useCallback((transaction: Transaction) => {
-    dispatch({ type: 'ADD_TRANSACTION', payload: transaction });
+    dispatch({ type: "ADD_TRANSACTION", payload: transaction });
     setEditingTransaction(null);
   }, []);
 
   const handleDeleteTransaction = useCallback((id: string) => {
-    if (confirm('Are you sure you want to delete this transaction?')) {
-      dispatch({ type: 'DELETE_TRANSACTION', payload: id });
+    if (confirm("Are you sure you want to delete this transaction?")) {
+      dispatch({ type: "DELETE_TRANSACTION", payload: id });
     }
   }, []);
 
   const handleUpdateTransaction = useCallback((transaction: Transaction) => {
-    dispatch({ type: 'UPDATE_TRANSACTION', payload: transaction });
+    dispatch({ type: "UPDATE_TRANSACTION", payload: transaction });
     setEditingTransaction(null);
   }, []);
 
   const handleSetBudgetLimit = useCallback((limit: BudgetLimit) => {
-    dispatch({ type: 'SET_BUDGET_LIMIT', payload: limit });
+    dispatch({ type: "SET_BUDGET_LIMIT", payload: limit });
   }, []);
 
   const handleExportData = useCallback(() => {
     const dataStr = JSON.stringify(state, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const dataBlob = new Blob([dataStr], { type: "application/json" });
     const url = URL.createObjectURL(dataBlob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = `expense-tracker-${new Date().toISOString().substring(0, 10)}.json`;
     link.click();
@@ -792,26 +811,16 @@ const ExpenseTracker: React.FC = () => {
   }, [state]);
 
   const handleExportCSV = useCallback(() => {
-    const headers = [
-      'Date',
-      'Description',
-      'Type',
-      'Category',
-      'Amount',
-    ].join(',');
-    const rows = state.transactions.map((t) =>
-      [
-        t.date,
-        `"${t.description}"`,
-        t.type,
-        t.category,
-        t.amount,
-      ].join(',')
+    const headers = ["Date", "Description", "Type", "Category", "Amount"].join(
+      ",",
     );
-    const csv = [headers, ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const rows = state.transactions.map((t) =>
+      [t.date, `"${t.description}"`, t.type, t.category, t.amount].join(","),
+    );
+    const csv = [headers, ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = `expense-tracker-${new Date().toISOString().substring(0, 10)}.csv`;
     link.click();
@@ -854,21 +863,21 @@ const ExpenseTracker: React.FC = () => {
         {/* Tabs */}
         <div className="flex gap-4 border-b border-slate-200 dark:border-slate-700">
           <button
-            onClick={() => setActiveTab('dashboard')}
+            onClick={() => setActiveTab("dashboard")}
             className={`px-4 py-2 font-medium transition ${
-              activeTab === 'dashboard'
-                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              activeTab === "dashboard"
+                ? "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
             Dashboard
           </button>
           <button
-            onClick={() => setActiveTab('transactions')}
+            onClick={() => setActiveTab("transactions")}
             className={`px-4 py-2 font-medium transition ${
-              activeTab === 'transactions'
-                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              activeTab === "transactions"
+                ? "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
             }`}
           >
             Transactions
@@ -886,20 +895,17 @@ const ExpenseTracker: React.FC = () => {
 
           <BudgetLimitForm onSetLimit={handleSetBudgetLimit} />
 
-          {activeTab === 'dashboard' && (
+          {activeTab === "dashboard" && (
             <DashboardSummary
               transactions={state.transactions}
               budgetLimits={state.budgetLimits}
             />
           )}
 
-          {activeTab === 'transactions' && (
+          {activeTab === "transactions" && (
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1">
-                <FilterPanel
-                  filters={filters}
-                  onFilterChange={setFilters}
-                />
+                <FilterPanel filters={filters} onFilterChange={setFilters} />
               </div>
               <div className="lg:col-span-3">
                 <TransactionList
